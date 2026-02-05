@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
@@ -34,6 +35,7 @@ class UserIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = {"USER"})
     void sayHello() throws Exception {
         mockMvc.perform(get("/users/hello"))
                 .andExpect(status().isOk())
@@ -41,6 +43,7 @@ class UserIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = {"ADMIN"})
     void shouldPostNewUser() throws Exception {
         User jane = new User(null, "Jane", "jane@example.com");
         mockMvc.perform(post("/users")
@@ -51,6 +54,7 @@ class UserIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = {"USER"})
     void shouldGetUserById() throws Exception {
         User john = new User(null, "John", "john@example.com");
         User savedUser = userRepository.save(john);
@@ -60,13 +64,14 @@ class UserIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = {"USER"})
     void shouldThrowExceptionIfUserNotFound() throws Exception {
         mockMvc.perform(get("/users/1"))
                 .andExpect(status().isNotFound());
-
     }
 
     @Test
+    @WithMockUser(roles = {"ADMIN"})
     void shouldReturnErrorWhenNoUserNameProvided() throws Exception {
         User noNameUser = new User();
         noNameUser.setEmail("jane@example.com");

@@ -30,4 +30,7 @@ public class UserController {
     public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
         return ResponseEntity.ok(userService.createUser(user));
     }
+
+    // TODO add all CRUD operations: create, read, update, delete
+    // TODO reimplement with CQRS pattern for rest api
 }
