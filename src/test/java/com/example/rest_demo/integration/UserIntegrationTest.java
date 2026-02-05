@@ -1,0 +1,78 @@
+package com.example.rest_demo.integration;
+
+import com.example.rest_demo.UserRepository;
+import com.example.rest_demo.entity.User;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class UserIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @BeforeEach
+    void setUp() {
+        userRepository.deleteAll();
+    }
+
+    @Test
+    void sayHello() throws Exception {
+        mockMvc.perform(get("/users/hello"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Hello, User!"));
+    }
+
+    @Test
+    void shouldPostNewUser() throws Exception {
+        User jane = new User(null, "Jane", "jane@example.com");
+        mockMvc.perform(post("/users")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(jane)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Jane"));
+    }
+
+    @Test
+    void shouldGetUserById() throws Exception {
+        User john = new User(null, "John", "john@example.com");
+        User savedUser = userRepository.save(john);
+        mockMvc.perform(get("/users/" + savedUser.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("John"));
+    }
+
+    @Test
+    void shouldThrowExceptionIfUserNotFound() throws Exception {
+        mockMvc.perform(get("/users/1"))
+                .andExpect(status().isNotFound());
+
+    }
+
+    @Test
+    void shouldReturnErrorWhenNoUserNameProvided() throws Exception {
+        User noNameUser = new User();
+        noNameUser.setEmail("jane@example.com");
+        mockMvc.perform(post("/users")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(noNameUser)))
+                .andExpect(status().isInternalServerError());
+    }
+}
