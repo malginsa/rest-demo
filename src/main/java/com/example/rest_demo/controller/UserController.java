@@ -6,6 +6,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import static org.springframework.http.HttpStatus.NO_CONTENT;
+
 @RestController
 @RequestMapping("/users")
 public class UserController {
@@ -31,6 +33,16 @@ public class UserController {
         return ResponseEntity.ok(userService.createUser(user));
     }
 
-    // TODO add all CRUD operations: create, read, update, delete
+    @PutMapping
+    public ResponseEntity<User> updateUser(@Valid @RequestBody User user) {
+        return ResponseEntity.ok(userService.createUser(user));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(NO_CONTENT)
+    public void deleteUserById(@PathVariable long id) {
+        userService.deleteById(id);
+    }
+
     // TODO reimplement with CQRS pattern for rest api
 }

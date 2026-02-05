@@ -12,8 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -79,5 +78,27 @@ class UserIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(noNameUser)))
                 .andExpect(status().isInternalServerError());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void shouldUpdateUser() throws Exception {
+        User john = new User(null, "John", "john@example.com");
+        User savedUser = userRepository.save(john);
+        savedUser.setName("Jane");
+        mockMvc.perform(put("/users")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(savedUser)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Jane"));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void shouldDeleteUser() throws Exception {
+        User john = new User(null, "John", "john@example.com");
+        User savedUser = userRepository.save(john);
+        mockMvc.perform(delete("/users/" + savedUser.getId()))
+                .andExpect(status().isNoContent());
     }
 }

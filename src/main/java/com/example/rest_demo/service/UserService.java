@@ -7,4 +7,6 @@ public interface UserService {
     User findById(long id);
 
     User createUser(User user);
+
+    void deleteById(long id);
 }
