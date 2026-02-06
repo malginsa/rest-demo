@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class UserIntegrationTest {
 
+    public static final String API_USERS_V1_URL = "/api/v1/users";
     @Autowired
     private MockMvc mockMvc;
 
@@ -36,7 +37,7 @@ class UserIntegrationTest {
     @Test
     @WithMockUser(roles = {"USER"})
     void sayHello() throws Exception {
-        mockMvc.perform(get("/users/hello"))
+        mockMvc.perform(get(API_USERS_V1_URL + "/hello"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Hello, User!"));
     }
@@ -45,7 +46,7 @@ class UserIntegrationTest {
     @WithMockUser(roles = {"ADMIN"})
     void shouldPostNewUser() throws Exception {
         User jane = new User(null, "Jane", "jane@example.com");
-        mockMvc.perform(post("/users")
+        mockMvc.perform(post(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(jane)))
                 .andExpect(status().isOk())
@@ -57,7 +58,7 @@ class UserIntegrationTest {
     void shouldGetUserById() throws Exception {
         User john = new User(null, "John", "john@example.com");
         User savedUser = userRepository.save(john);
-        mockMvc.perform(get("/users/" + savedUser.getId()))
+        mockMvc.perform(get(API_USERS_V1_URL + "/" + savedUser.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("John"));
     }
@@ -65,7 +66,7 @@ class UserIntegrationTest {
     @Test
     @WithMockUser(roles = {"USER"})
     void shouldThrowExceptionIfUserNotFound() throws Exception {
-        mockMvc.perform(get("/users/1"))
+        mockMvc.perform(get(API_USERS_V1_URL + "/1"))
                 .andExpect(status().isNotFound());
     }
 
@@ -74,7 +75,7 @@ class UserIntegrationTest {
     void shouldReturnErrorWhenNoUserNameProvided() throws Exception {
         User noNameUser = new User();
         noNameUser.setEmail("jane@example.com");
-        mockMvc.perform(post("/users")
+        mockMvc.perform(post(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(noNameUser)))
                 .andExpect(status().isInternalServerError());
@@ -86,7 +87,7 @@ class UserIntegrationTest {
         User john = new User(null, "John", "john@example.com");
         User savedUser = userRepository.save(john);
         savedUser.setName("Jane");
-        mockMvc.perform(put("/users")
+        mockMvc.perform(put(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(savedUser)))
                 .andExpect(status().isOk())
@@ -98,7 +99,7 @@ class UserIntegrationTest {
     void shouldDeleteUser() throws Exception {
         User john = new User(null, "John", "john@example.com");
         User savedUser = userRepository.save(john);
-        mockMvc.perform(delete("/users/" + savedUser.getId()))
+        mockMvc.perform(delete(API_USERS_V1_URL + "/" + savedUser.getId()))
                 .andExpect(status().isNoContent());
     }
 }
