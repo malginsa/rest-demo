@@ -2,14 +2,14 @@ package com.example.rest_demo;
 
 import com.example.rest_demo.exception.ResourceNotFoundException;
 import com.example.rest_demo.model.ErrorResponse;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.LocalDateTime;
 
-import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
-import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static org.springframework.http.HttpStatus.*;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -24,6 +24,18 @@ public class GlobalExceptionHandler {
                 "/users"
         );
         return new ResponseEntity<>(errorResponse, NOT_FOUND);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
+        var errorResponse = new ErrorResponse(
+                BAD_REQUEST.value(),
+                "Validation Error",
+                ex.getMessage(),
+                LocalDateTime.now(),
+                "/users"
+        );
+        return new ResponseEntity<>(errorResponse, BAD_REQUEST);
     }
 
     @ExceptionHandler(Exception.class)

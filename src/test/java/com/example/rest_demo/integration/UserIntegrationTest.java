@@ -11,6 +11,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
+import static java.util.stream.IntStream.range;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -101,5 +102,35 @@ class UserIntegrationTest {
         User savedUser = userRepository.save(john);
         mockMvc.perform(delete(API_USERS_V1_URL + "/" + savedUser.getId()))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(roles = {"USER"})
+    void shouldReturnAllUsers() throws Exception {
+        createUsersInRepository(20);
+        mockMvc.perform(get(API_USERS_V1_URL + "/all")
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(10));
+    }
+
+    private void createUsersInRepository(int amount) {
+        range(1, amount+1).forEach(i -> {
+            User user = new User();
+            user.setName("User" + i);
+            user.setEmail("user" + i + "@example.com");
+            userRepository.save(user);
+        });
+    }
+
+    @Test
+    @WithMockUser(roles = {"USER"})
+    void shouldReturn400WhenPageSizeIsTooLarge() throws Exception {
+        mockMvc.perform(get(API_USERS_V1_URL + "/all")
+                        .param("page", "0")
+                        .param("size", "500")) // Over the @Max(100) limit
+                .andExpect(status().isBadRequest());
     }
 }
