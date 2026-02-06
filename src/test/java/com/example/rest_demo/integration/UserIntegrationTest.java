@@ -1,7 +1,9 @@
 package com.example.rest_demo.integration;
 
-import com.example.rest_demo.UserRepository;
+import com.example.rest_demo.repo.UserCommandRepository;
+import com.example.rest_demo.repo.UserQueryRepository;
 import com.example.rest_demo.entity.User;
+import com.example.rest_demo.entity.UserQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,10 +13,12 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
-import static java.util.stream.IntStream.range;
+import java.util.stream.LongStream;
+
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -25,22 +29,18 @@ class UserIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private UserRepository userRepository;
+    private UserCommandRepository userCommandRepository;
+
+    @Autowired
+    private UserQueryRepository userQueryRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        userRepository.deleteAll();
-    }
-
-    @Test
-    @WithMockUser(roles = {"USER"})
-    void sayHello() throws Exception {
-        mockMvc.perform(get(API_USERS_V1_URL + "/hello"))
-                .andExpect(status().isOk())
-                .andExpect(content().string("Hello, User!"));
+        userCommandRepository.deleteAll();
+        userQueryRepository.deleteAll();
     }
 
     @Test
@@ -57,8 +57,8 @@ class UserIntegrationTest {
     @Test
     @WithMockUser(roles = {"USER"})
     void shouldGetUserById() throws Exception {
-        User john = new User(null, "John", "john@example.com");
-        User savedUser = userRepository.save(john);
+        UserQuery john = new UserQuery(1L, "John", "john@example.com");
+        UserQuery savedUser = userQueryRepository.save(john);
         mockMvc.perform(get(API_USERS_V1_URL + "/" + savedUser.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("John"));
@@ -86,7 +86,7 @@ class UserIntegrationTest {
     @WithMockUser(roles = {"ADMIN"})
     void shouldUpdateUser() throws Exception {
         User john = new User(null, "John", "john@example.com");
-        User savedUser = userRepository.save(john);
+        User savedUser = userCommandRepository.save(john);
         savedUser.setName("Jane");
         mockMvc.perform(put(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
@@ -99,7 +99,7 @@ class UserIntegrationTest {
     @WithMockUser(roles = {"ADMIN"})
     void shouldDeleteUser() throws Exception {
         User john = new User(null, "John", "john@example.com");
-        User savedUser = userRepository.save(john);
+        User savedUser = userCommandRepository.save(john);
         mockMvc.perform(delete(API_USERS_V1_URL + "/" + savedUser.getId()))
                 .andExpect(status().isNoContent());
     }
@@ -117,11 +117,9 @@ class UserIntegrationTest {
     }
 
     private void createUsersInRepository(int amount) {
-        range(1, amount+1).forEach(i -> {
-            User user = new User();
-            user.setName("User" + i);
-            user.setEmail("user" + i + "@example.com");
-            userRepository.save(user);
+        LongStream.range(1, amount+1).forEach(i -> {
+            UserQuery userQuery = new UserQuery(i, "User" + i, "user" + i + "@example.com");
+            userQueryRepository.save(userQuery);
         });
     }
 

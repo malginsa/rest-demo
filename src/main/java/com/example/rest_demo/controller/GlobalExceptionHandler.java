@@ -1,6 +1,7 @@
-package com.example.rest_demo;
+package com.example.rest_demo.controller;
 
 import com.example.rest_demo.exception.ResourceNotFoundException;
+import com.example.rest_demo.exception.UnsupportedEventTypeException;
 import com.example.rest_demo.model.ErrorResponse;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +37,18 @@ public class GlobalExceptionHandler {
                 "/users"
         );
         return new ResponseEntity<>(errorResponse, BAD_REQUEST);
+    }
+
+    @ExceptionHandler(UnsupportedEventTypeException.class)
+    public ResponseEntity<ErrorResponse> handleUnsupportedEventTypeException(UnsupportedEventTypeException ex) {
+        var errorResponse = new ErrorResponse(
+                INTERNAL_SERVER_ERROR.value(),
+                "Internal Server Error",
+                ex.getMessage(),
+                LocalDateTime.now(),
+                "/users"
+        );
+        return new ResponseEntity<>(errorResponse, INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(Exception.class)
