@@ -13,7 +13,7 @@ import static jakarta.persistence.GenerationType.IDENTITY;
 
 @Entity
 @Table(name = "users")
-public class User {
+public class UserCommand {
 
     @Id
     @GeneratedValue(strategy = IDENTITY)
@@ -26,10 +26,10 @@ public class User {
     @Email(message = "Invalid email format")
     private String email;
 
-    public User() {
+    public UserCommand() {
     }
 
-    public User(Long id, String name, String email) {
+    public UserCommand(Long id, String name, String email) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -62,8 +62,10 @@ public class User {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        User user = (User) o;
-        return Objects.equals(id, user.id) && Objects.equals(name, user.name) && Objects.equals(email, user.email);
+        UserCommand userCommand = (UserCommand) o;
+        return Objects.equals(id, userCommand.id)
+                && Objects.equals(name, userCommand.name)
+                && Objects.equals(email, userCommand.email);
     }
 
     @Override

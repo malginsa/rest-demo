@@ -1,7 +1,7 @@
 package com.example.rest_demo.jmsemulation;
 
-import com.example.rest_demo.entity.User;
+import com.example.rest_demo.entity.UserCommand;
 
 public record UserEvent(
         UserEventType type,
-        User user) {}
+        UserCommand user) {}

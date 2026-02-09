@@ -1,8 +1,8 @@
 package com.example.rest_demo.integration;
 
+import com.example.rest_demo.entity.UserCommand;
 import com.example.rest_demo.repo.UserCommandRepository;
 import com.example.rest_demo.repo.UserQueryRepository;
-import com.example.rest_demo.entity.User;
 import com.example.rest_demo.entity.UserQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +46,7 @@ class UserIntegrationTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void shouldPostNewUser() throws Exception {
-        User jane = new User(null, "Jane", "jane@example.com");
+        UserCommand jane = new UserCommand(null, "Jane", "jane@example.com");
         mockMvc.perform(post(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(jane)))
@@ -74,23 +74,23 @@ class UserIntegrationTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void shouldReturnErrorWhenNoUserNameProvided() throws Exception {
-        User noNameUser = new User();
-        noNameUser.setEmail("jane@example.com");
+        UserCommand noNameUserCommand = new UserCommand();
+        noNameUserCommand.setEmail("jane@example.com");
         mockMvc.perform(post(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(noNameUser)))
+                .content(objectMapper.writeValueAsString(noNameUserCommand)))
                 .andExpect(status().isInternalServerError());
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void shouldUpdateUser() throws Exception {
-        User john = new User(null, "John", "john@example.com");
-        User savedUser = userCommandRepository.save(john);
-        savedUser.setName("Jane");
+        UserCommand john = new UserCommand(null, "John", "john@example.com");
+        UserCommand savedUserCommand = userCommandRepository.save(john);
+        savedUserCommand.setName("Jane");
         mockMvc.perform(put(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(savedUser)))
+                .content(objectMapper.writeValueAsString(savedUserCommand)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Jane"));
     }
@@ -98,9 +98,9 @@ class UserIntegrationTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void shouldDeleteUser() throws Exception {
-        User john = new User(null, "John", "john@example.com");
-        User savedUser = userCommandRepository.save(john);
-        mockMvc.perform(delete(API_USERS_V1_URL + "/" + savedUser.getId()))
+        UserCommand john = new UserCommand(null, "John", "john@example.com");
+        UserCommand savedUserCommand = userCommandRepository.save(john);
+        mockMvc.perform(delete(API_USERS_V1_URL + "/" + savedUserCommand.getId()))
                 .andExpect(status().isNoContent());
     }
 
@@ -108,7 +108,7 @@ class UserIntegrationTest {
     @WithMockUser(roles = {"USER"})
     void shouldReturnAllUsers() throws Exception {
         createUsersInRepository(20);
-        mockMvc.perform(get(API_USERS_V1_URL + "/all")
+        mockMvc.perform(get(API_USERS_V1_URL)
                         .param("page", "0")
                         .param("size", "10"))
                 .andExpect(status().isOk())
@@ -126,7 +126,7 @@ class UserIntegrationTest {
     @Test
     @WithMockUser(roles = {"USER"})
     void shouldReturn400WhenPageSizeIsTooLarge() throws Exception {
-        mockMvc.perform(get(API_USERS_V1_URL + "/all")
+        mockMvc.perform(get(API_USERS_V1_URL)
                         .param("page", "0")
                         .param("size", "500")) // Over the @Max(100) limit
                 .andExpect(status().isBadRequest());

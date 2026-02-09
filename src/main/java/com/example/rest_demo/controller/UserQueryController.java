@@ -27,7 +27,7 @@ public class UserQueryController {
         return ResponseEntity.ok(userQueryService.findById(id));
     }
 
-    @GetMapping("/all")
+    @GetMapping()
     public ResponseEntity<Page<UserQuery>> findAllV1(
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size )

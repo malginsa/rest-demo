@@ -1,12 +1,12 @@
 package com.example.rest_demo.service;
 
-import com.example.rest_demo.entity.User;
+import com.example.rest_demo.entity.UserCommand;
 
 public interface UserCommandService {
 
-    User create(User user);
+    UserCommand create(UserCommand user);
 
     void delete(long id);
 
-    User update(User user);
+    UserCommand update(UserCommand user);
 }

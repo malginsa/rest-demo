@@ -27,7 +27,7 @@ public class UserQuery {
         this.email = email;
     }
 
-    public UserQuery(User user) {
+    public UserQuery(UserCommand user) {
         this.id = user.getId();
         this.name = user.getName();
         this.email = user.getEmail();
