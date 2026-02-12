@@ -5,6 +5,7 @@ import com.example.rest_demo.repo.UserCommandRepository;
 import com.example.rest_demo.jmsemulation.UserEvent;
 import com.example.rest_demo.jmsemulation.UserEventHandler;
 import com.example.rest_demo.exception.ResourceNotFoundException;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 
 import static com.example.rest_demo.jmsemulation.UserEventType.*;
@@ -22,14 +23,14 @@ public class UserCommandServiceImpl implements UserCommandService {
     }
 
     @Override
-    public UserCommand create(UserCommand user) {
+    public UserCommand create(@Valid UserCommand user) {
         UserCommand savedUser = repo.save(user);
         handler.handle(new UserEvent(CREATE, savedUser));
         return savedUser;
     }
 
     @Override
-    public UserCommand update(UserCommand user) {
+    public UserCommand update(@Valid UserCommand user) {
         UserCommand savedUser = repo.save(user);
         handler.handle(new UserEvent(UPDATE, savedUser));
         return savedUser;

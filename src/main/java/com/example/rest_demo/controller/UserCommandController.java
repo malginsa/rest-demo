@@ -2,7 +2,6 @@ package com.example.rest_demo.controller;
 
 import com.example.rest_demo.entity.UserCommand;
 import com.example.rest_demo.service.UserCommandService;
-import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,12 +18,13 @@ public class UserCommandController {
     }
 
     @PostMapping
-    public ResponseEntity<UserCommand> createUserV1(@Valid @RequestBody UserCommand user) {
-        return ResponseEntity.ok(userCommandService.create(user));
+    public ResponseEntity<UserCommand> createUserV1(@RequestBody UserCommand user) {
+        return ResponseEntity.status(201)
+                .body(userCommandService.create(user));
     }
 
     @PutMapping
-    public ResponseEntity<UserCommand> updateUserV1(@Valid @RequestBody UserCommand user) {
+    public ResponseEntity<UserCommand> updateUserV1(@RequestBody UserCommand user) {
         return ResponseEntity.ok(userCommandService.update(user));
     }
 

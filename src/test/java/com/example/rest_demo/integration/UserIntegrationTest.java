@@ -50,7 +50,7 @@ class UserIntegrationTest {
         mockMvc.perform(post(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(jane)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Jane"));
     }
 
@@ -79,7 +79,7 @@ class UserIntegrationTest {
         mockMvc.perform(post(API_USERS_V1_URL)
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(noNameUserCommand)))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
